@@ -1,0 +1,68 @@
+# API Lab | Python + requests + pytest
+
+## Demo
+
+Create a draft, replace it, publish it and remove it. The lifecycle test
+uses real HTTP on localhost. Each GET checks the stored state independently.
+
+| Request | Expected | Evidence |
+|---|---|---|
+| POST /posts | 201 | Server assigns a positive ID |
+| GET /posts/1 | 200 | Original draft matches |
+| PUT /posts/1 | 200 | Full replacement accepted |
+| GET /posts/1 | 200 | Body and author changed |
+| PATCH /posts/1 | 200 | Title becomes Published |
+| GET /posts/1 | 200 | Body and author survived |
+| DELETE /posts/1 | 204 | Empty response |
+| GET /posts/1 | 404 | Post no longer exists |
+
+## Get started
+
+Extract the archive, open a terminal inside api-lab and use Python 3.12.
+Create an isolated environment with `python -m venv .venv`.
+On macOS or Linux use python3 if needed and run `source .venv/bin/activate`.
+In Windows PowerShell run `.\.venv\Scripts\Activate.ps1`.
+Then run these commands in order.
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -q -s -k lifecycle
+python -m pytest -v
+python -m pytest -v -m live
+python -m pytest -m "live or not live" --junitxml=results.xml
+```
+
+The first test command prints the demo. The next runs 13 local cases.
+The live command runs six public cases. The final command runs all 19 and
+writes a report for CI. Deselected cases belong to the other group.
+After installation, local tests work offline. No server startup or key is needed.
+
+## Reading the project
+
+1. Start with tests/test_posts.py. Follow the returned ID through the lifecycle.
+   Parameterized cases repeat a check with different inputs.
+2. Open tests/checks.py. The call helper checks status and JSON media type.
+   The Draft 2020-12 schema checks required keys, types, minimum values and
+   unexpected fields. Exact comparisons in the tests catch valid but wrong data.
+3. tests/conftest.py starts a new server per local test and guarantees teardown.
+   server.py implements the small Flask practice API in memory.
+4. tests/test_live.py exercises [JSONPlaceholder](https://jsonplaceholder.typicode.com/).
+   Writes are simulated. Each update uses an existing ID. DELETE expects 200 and
+   an empty JSON object there. The local API uses 204 and an empty body.
+5. pytest.ini isolates public traffic by default. requirements.txt pins direct
+   dependencies. .github/workflows/tests.yml runs local tests on pushes and
+   pull requests across Python 3.12–3.14 and uploads JUnit reports.
+
+## Debugging exercise
+
+Change the expected title in the final GET assertion to Draft, leaving the
+PATCH payload unchanged. Run the demo to inspect pytest's dictionary diff.
+Undo the change and rerun. For network errors, run the local suite first,
+then retry just the public read with `python -m pytest -m live -k test_read -sv`.
+Keep certificate verification enabled. Use only synthetic data on the public API.
+
+## Next upgrades for 2027
+
+Add a dependency lock file and scheduled update checks. Introduce an OpenAPI
+contract and compare revisions in CI to flag breaking changes. Add property-based
+tests for Unicode, whitespace and boundary values against localhost.
