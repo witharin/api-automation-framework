@@ -2,3 +2,7 @@
 __pycache__/
 .pytest_cache/
 results.xml
+
+# Generated HTML reports and local environment variables
+reports/
+.env

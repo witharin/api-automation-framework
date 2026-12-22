@@ -20,4 +20,7 @@ jobs:
         if: always()
         with:
           name: results-${{ matrix.python }}
-          path: results.xml
+          # Preserve both reports even when assertions fail.
+          path: |
+            results.xml
+            reports/report.html
