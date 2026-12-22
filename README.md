@@ -66,3 +66,23 @@ Keep certificate verification enabled. Use only synthetic data on the public API
 Add a dependency lock file and scheduled update checks. Introduce an OpenAPI
 contract and compare revisions in CI to flag breaking changes. Add property-based
 tests for Unicode, whitespace and boundary values against localhost.
+
+## HTML test reporting (v1.1.0)
+
+Install the dependencies again after upgrading. Run the local suite and
+open reports/report.html in a browser. Select a result to inspect its details.
+The next default run replaces the file. Use a different filename to keep it.
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -v
+python -m pytest -m live --html=reports/live.html
+python -m pytest -m "live or not live" --html=reports/full.html
+```
+
+GitHub Actions runs the offline suite. Open a workflow run and download
+the results artifact for your Python version. Extract the archive and open
+reports/report.html or use results.xml in a JUnit-compatible tool.
+
+Reports can contain logs, environment details and failed assertions.
+Review them before sharing. Keep credentials out of test output.
