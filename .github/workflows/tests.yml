@@ -1,26 +1,54 @@
 name: API tests
+
+# Run automatically and support manual execution
 on: [push, pull_request, workflow_dispatch]
+
+# Use read-only repository access
 permissions:
   contents: read
+
 jobs:
   local:
+
     runs-on: ubuntu-latest
+
+    # CI configuration without a local .env file
+    env:
+      API_CONNECT_TIMEOUT: "5"
+      API_READ_TIMEOUT: "12"
+
+    # Execute across supported Python versions
     strategy:
       matrix:
         python: ["3.12", "3.13", "3.14"]
+
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+
+      # Download repository files
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # Configure Python
+      - name: Set up Python
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pytest -v --junitxml=results.xml
-      - uses: actions/upload-artifact@v4
+
+      # Install dependencies
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      # Execute offline tests, including configuration tests
+      - name: Execute API tests
+        run: python -m pytest -v --junitxml=results.xml
+
+      # Preserve both report formats
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: results-${{ matrix.python }}
-          # Preserve both reports even when assertions fail.
           path: |
             results.xml
             reports/report.html
