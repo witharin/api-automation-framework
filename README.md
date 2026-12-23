@@ -32,8 +32,8 @@ python -m pytest -v -m live
 python -m pytest -m "live or not live" --junitxml=results.xml
 ```
 
-The first test command prints the demo. The next runs 13 local cases.
-The live command runs six public cases. The final command runs all 19 and
+The first test command prints the demo. The next runs 24 local cases.
+The live command runs six public cases. The final command runs all 30 and
 writes a report for CI. Deselected cases belong to the other group.
 After installation, local tests work offline. No server startup or key is needed.
 
@@ -86,3 +86,58 @@ reports/report.html or use results.xml in a JUnit-compatible tool.
 
 Reports can contain logs, environment details and failed assertions.
 Review them before sharing. Keep credentials out of test output.
+
+## Environment Configuration (v1.2.0)
+
+The framework supports centralized environment-based configuration
+using python-dotenv.
+
+### Setup
+
+Install the required dependencies.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Create a local environment file using PowerShell.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Configuration Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| API_BASE_URL | https://jsonplaceholder.typicode.com | Live API root |
+| API_CONNECT_TIMEOUT | 5 | Connection timeout in seconds |
+| API_READ_TIMEOUT | 12 | Read timeout in seconds |
+
+### Configuration Priority
+
+1. Operating system and CI environment variables.
+2. Local .env file.
+3. Built-in default values.
+
+### Configuration Testing
+
+```bash
+python -m pytest tests/test_settings.py -v
+```
+
+### Test Coverage
+
+- 13 local API tests.
+- 11 configuration tests.
+- 6 public API tests.
+- 30 automated test cases in total.
+
+### Important Notes
+
+- Keep .env excluded from version control.
+- Commit .env.example as a configuration template.
+- Restart pytest after updating configuration.
+- Invalid configuration stops test collection.
+- Use disposable JSONPlaceholder-compatible test services only.
+- Live tests perform POST, PUT, PATCH and DELETE requests.
