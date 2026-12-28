@@ -1,9 +1,4 @@
-import requests
 from jsonschema import Draft202012Validator
-
-# Import centralized project configuration
-from settings import settings
-
 
 # Share one JSON Schema across GET, POST, PUT and PATCH responses
 POST = Draft202012Validator({
@@ -44,46 +39,18 @@ SAMPLE = {
 }
 
 
-def call(method, url, expected, payload=None):
-    """Send an HTTP request and validate its response."""
-
-    # Use timeout values from centralized configuration
-    response = requests.request(
-        method,
-        url,
-        json=payload,
-        timeout=settings.timeout,
-        allow_redirects=False
-    )
-
-    # Display request information during test execution
-    print(
-        f"{method:6} "
-        f"{response.request.path_url} "
-        f"-> {response.status_code}"
-    )
-
-    # Verify the expected HTTP status code
+def check(response, expected):
+    """Validate the HTTP outcome before attempting JSON decoding."""
     assert response.status_code == expected, response.text[:250]
-
-    # HTTP 204 responses must have an empty body
     if expected == 204:
-        assert response.content == b""
+        assert response.content == b"", "204 must have an empty body"
         return None
 
-    # Extract the response media type
-    media = response.headers.get(
-        "Content-Type", ""
-    ).split(";")[0]
-
-    # Verify JSON response format
-    assert media.strip().lower() == "application/json"
-
-    # Convert the JSON response into Python data
-    result = response.json()
-
-    # Validate successful post responses against the schema
-    if expected in (200, 201) and method != "DELETE":
-        POST.validate(result)
-
-    return result
+    # Allow optional parameters such as charset=utf-8.
+    media = response.headers.get("Content-Type", "").split(";")[0]
+    assert media.strip().lower() == "application/json", media
+    data = response.json()
+    # Error documents and the simulated DELETE result have their own shapes.
+    if expected in (200, 201) and response.request.method != "DELETE":
+        POST.validate(data)
+    return data

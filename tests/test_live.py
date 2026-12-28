@@ -1,79 +1,37 @@
 """Public writes are simulated, so each test is independent."""
-
 import pytest
 
-# Import environment-based configuration
-from settings import settings
+from .checks import SAMPLE, check
 
-# Import the reusable request helper and sample data
-from .checks import SAMPLE, call
-
-
-# Mark every test in this module as a live API test
 pytestmark = pytest.mark.live
 
-# Construct the endpoint using the configured API base URL
-URL = settings.base_url + "/posts"
+
+def test_read(live_client):
+    post = check(live_client.get("/posts/1"), 200)
+    assert post["id"] == 1 and post["userId"] == 1
 
 
-def test_read():
-    """Verify retrieval of an existing post."""
-
-    post = call("GET", URL + "/1", 200)
-
-    assert post["id"] == 1
-    assert post["userId"] == 1
-
-
-def test_create():
-    """Verify simulated post creation."""
-
-    post = call("POST", URL, 201, SAMPLE)
-
-    # JSONPlaceholder returns a simulated new ID
+def test_create(live_client):
+    post = check(live_client.post("/posts", SAMPLE), 201)
     assert post == {**SAMPLE, "id": 101}
 
 
-def test_replace():
-    """Verify complete post replacement."""
-
-    response = call(
-        "PUT",
-        URL + "/1",
-        200,
-        SAMPLE
-    )
-
-    assert response == {**SAMPLE, "id": 1}
+def test_replace(live_client):
+    response = live_client.put("/posts/1", SAMPLE)
+    assert check(response, 200) == {**SAMPLE, "id": 1}
 
 
-def test_edit():
-    """Verify partial post modification."""
-
-    # Retrieve the original post
-    original = call("GET", URL + "/1", 200)
-
-    # Update only the title
+def test_edit(live_client):
+    # Both requests share this test's session.
+    original = check(live_client.get("/posts/1"), 200)
     edit = {"title": "Updated"}
-
-    response = call(
-        "PATCH",
-        URL + "/1",
-        200,
-        edit
-    )
-
-    # Ensure unchanged fields retain their original values
-    assert response == {**original, **edit}
+    assert check(live_client.patch("/posts/1", edit), 200) == {**original, **edit}
 
 
-def test_delete():
-    """Verify simulated deletion."""
+def test_delete(live_client):
+    # JSONPlaceholder returns an empty JSON object for simulated deletes.
+    assert check(live_client.delete("/posts/1"), 200) == {}
 
-    assert call("DELETE", URL + "/1", 200) == {}
 
-
-def test_missing():
-    """Verify a nonexistent resource returns HTTP 404."""
-
-    assert call("GET", URL + "/999999", 404) == {}
+def test_missing(live_client):
+    assert check(live_client.get("/posts/999999"), 404) == {}
