@@ -32,8 +32,8 @@ python -m pytest -v -m live
 python -m pytest -m "live or not live" --junitxml=results.xml
 ```
 
-The first test command prints the demo. The next runs 24 local cases.
-The live command runs six public cases. The final command runs all 30 and
+The first test command prints the demo. The next runs 36 offline cases.
+The live command runs six public cases. The final command runs all 42 and
 writes a report for CI. Deselected cases belong to the other group.
 After installation, local tests work offline. No server startup or key is needed.
 
@@ -41,10 +41,10 @@ After installation, local tests work offline. No server startup or key is needed
 
 1. Start with tests/test_posts.py. Follow the returned ID through the lifecycle.
    Parameterized cases repeat a check with different inputs.
-2. Open tests/checks.py. The call helper checks status and JSON media type.
+2. Open tests/checks.py. The check helper checks status and JSON media type.
    The Draft 2020-12 schema checks required keys, types, minimum values and
    unexpected fields. Exact comparisons in the tests catch valid but wrong data.
-3. tests/conftest.py starts a new server per local test and guarantees teardown.
+3. tests/conftest.py starts a server per local API test and guarantees teardown.
    server.py implements the small Flask practice API in memory.
 4. tests/test_live.py exercises [JSONPlaceholder](https://jsonplaceholder.typicode.com/).
    Writes are simulated. Each update uses an existing ID. DELETE expects 200 and
@@ -131,7 +131,8 @@ python -m pytest tests/test_settings.py -v
 - 13 local API tests.
 - 11 configuration tests.
 - 6 public API tests.
-- 30 automated test cases in total.
+- 12 HTTP client tests.
+- 42 automated test cases in total.
 
 ### Important Notes
 
@@ -141,3 +142,26 @@ python -m pytest tests/test_settings.py -v
 - Invalid configuration stops test collection.
 - Use disposable JSONPlaceholder-compatible test services only.
 - Live tests perform POST, PUT, PATCH and DELETE requests.
+
+## Reusable HTTP client (v1.3.0)
+
+Use Python 3.12–3.14. No new packages are required. Each test requesting
+api_client or live_client gets a session that closes during fixture teardown.
+The local fixture targets a fresh Flask server. Only live_client uses API_BASE_URL.
+
+```python
+from .checks import check
+
+
+def test_missing_post(api_client):
+    response = api_client.get("/posts/999")
+    assert check(response, 404) == {"error": "Post not found"}
+```
+
+APIClient returns a requests.Response. Use endpoint paths starting with one
+slash. POST, PUT and PATCH accept a JSON payload. Redirects stay visible.
+HTTP errors are available for assertions. Network exceptions retain their
+type and include a method and path note. Writes are never retried by the client.
+
+Run the 12 isolated client tests with python -m pytest tests/test_api_client.py -v.
+The default CI command now runs 36 offline cases. The six live cases are opt-in.

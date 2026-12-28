@@ -1,8 +1,12 @@
+import requests
 from threading import Thread
 
 import pytest
 from werkzeug.serving import make_server
 
+
+from api_client import APIClient
+from settings import settings
 from server import create_app
 
 
@@ -19,3 +23,21 @@ def base_url():
         server.shutdown()
         thread.join()
         server.server_close()
+
+@pytest.fixture
+def http_session():
+    # The context manager closes the pool even if the test raises.
+    with requests.Session() as session:
+        yield session
+
+
+@pytest.fixture
+def api_client(base_url, http_session):
+    # Local tests always use the isolated loopback server.
+    return APIClient(base_url, http_session, settings.timeout)
+
+
+@pytest.fixture
+def live_client(http_session):
+    # Live tests use the configured HTTPS service without starting Flask.
+    return APIClient(settings.base_url, http_session, settings.timeout)
