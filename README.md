@@ -165,3 +165,66 @@ type and include a method and path note. Writes are never retried by the client.
 
 Run the 12 isolated client tests with python -m pytest tests/test_api_client.py -v.
 The default CI command now runs 36 offline cases. The six live cases are opt-in.
+
+## Data-Driven API Testing (v1.4.0)
+
+The framework supports external JSON-based API test scenarios
+using Pytest parameterization.
+
+### Components
+
+| File | Responsibility |
+|---|---|
+| tests/data/create_posts.json | External datasets |
+| tests/data_loader.py | Dataset loading and validation |
+| tests/test_create_posts.py | Parameterized API testing |
+| tests/test_data_loader.py | Dataset validation tests |
+
+### Features
+
+- External JSON datasets.
+- Positive and negative API testing.
+- Boundary value testing.
+- Unicode and special-character validation.
+- Unique scenario identifiers.
+- Dataset structure validation.
+- Duplicate scenario detection.
+- Automatic HTML reporting.
+
+### Execute data-driven tests
+
+```bash
+python -m pytest tests/test_create_posts.py -v
+```
+
+### Execute data loader tests
+
+```bash
+python -m pytest tests/test_data_loader.py -v
+```
+
+### Execute a specific scenario
+
+```bash
+python -m pytest -v -k "unicode"
+```
+
+### Current test coverage
+
+| Category | Test Cases |
+|---|---:|
+| Local API automation | 13 |
+| Environment configuration | 11 |
+| API client testing | 12 |
+| Data-driven API scenarios | 12 |
+| Dataset validation | 6 |
+| Live API automation | 6 |
+| Total | 60 |
+
+### Adding new scenarios
+
+Add a uniquely named JSON object to create_posts.json.
+
+Each scenario requires an ID, payload and expected status.
+
+Negative scenarios also require an expected error message.
