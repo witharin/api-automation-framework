@@ -1,0 +1,124 @@
+[
+  {
+    "id": "minimum-values",
+    "payload": {
+      "userId": 1,
+      "title": "A",
+      "body": "B"
+    },
+    "status": 201
+  },
+  {
+    "id": "unicode",
+    "payload": {
+      "userId": 2,
+      "title": "নমস্কার",
+      "body": "Café 東京"
+    },
+    "status": 201
+  },
+  {
+    "id": "quotes-and-newline",
+    "payload": {
+      "userId": 7,
+      "title": "A & B",
+      "body": "He said \"yes\".\nNext line"
+    },
+    "status": 201
+  },
+  {
+    "id": "preserve-spaces",
+    "payload": {
+      "userId": 1,
+      "title": "  Draft  ",
+      "body": " Text "
+    },
+    "status": 201
+  },
+  {
+    "id": "missing-title",
+    "payload": {
+      "userId": 1,
+      "body": "Draft"
+    },
+    "status": 400,
+    "error": "Invalid title"
+  },
+  {
+    "id": "blank-title",
+    "payload": {
+      "userId": 1,
+      "title": "  ",
+      "body": "Draft"
+    },
+    "status": 400,
+    "error": "Invalid title"
+  },
+  {
+    "id": "empty-body",
+    "payload": {
+      "userId": 1,
+      "title": "Draft",
+      "body": ""
+    },
+    "status": 400,
+    "error": "Invalid body"
+  },
+  {
+    "id": "null-body",
+    "payload": {
+      "userId": 1,
+      "title": "Draft",
+      "body": null
+    },
+    "status": 400,
+    "error": "Invalid body"
+  },
+  {
+    "id": "zero-user",
+    "payload": {
+      "userId": 0,
+      "title": "Draft",
+      "body": "Text"
+    },
+    "status": 400,
+    "error": "Invalid userId"
+  },
+  {
+    "id": "boolean-user",
+    "payload": {
+      "userId": true,
+      "title": "Draft",
+      "body": "Text"
+    },
+    "status": 400,
+    "error": "Invalid userId"
+  },
+  {
+    "id": "client-supplied-id",
+    "payload": {
+      "id": 5,
+      "userId": 1,
+      "title": "Draft",
+      "body": "Text"
+    },
+    "status": 400,
+    "error": "Invalid fields"
+  },
+  {
+    "id": "empty-object",
+    "payload": {},
+    "status": 400,
+    "error": "Invalid fields"
+  },
+  {
+  "id": "negative-user-id",
+  "payload": {
+    "userId": -10,
+    "title": "Learning Automation",
+    "body": "Additional boundary test"
+  },
+  "status": 400,
+  "error": "Invalid userId"
+ }
+]
