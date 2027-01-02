@@ -32,8 +32,8 @@ python -m pytest -v -m live
 python -m pytest -m "live or not live" --junitxml=results.xml
 ```
 
-The first test command prints the demo. The next runs 36 offline cases.
-The live command runs six public cases. The final command runs all 42 and
+The first test command prints the demo. The next runs 55 offline cases.
+The live command runs six public cases. The final command runs all 61 and
 writes a report for CI. Deselected cases belong to the other group.
 After installation, local tests work offline. No server startup or key is needed.
 
@@ -132,7 +132,9 @@ python -m pytest tests/test_settings.py -v
 - 11 configuration tests.
 - 6 public API tests.
 - 12 HTTP client tests.
-- 42 automated test cases in total.
+- 13 data-driven API scenarios.
+- 6 dataset validation tests.
+- 61 automated test cases in total.
 
 ### Important Notes
 
@@ -164,7 +166,7 @@ HTTP errors are available for assertions. Network exceptions retain their
 type and include a method and path note. Writes are never retried by the client.
 
 Run the 12 isolated client tests with python -m pytest tests/test_api_client.py -v.
-The default CI command now runs 36 offline cases. The six live cases are opt-in.
+The default CI command now runs 55 offline cases. The six live cases are opt-in.
 
 ## Data-Driven API Testing (v1.4.0)
 
