@@ -216,10 +216,10 @@ python -m pytest -v -k "unicode"
 | Local API automation | 13 |
 | Environment configuration | 11 |
 | API client testing | 12 |
-| Data-driven API scenarios | 12 |
+| Data-driven API scenarios | 13 |
 | Dataset validation | 6 |
 | Live API automation | 6 |
-| Total | 60 |
+| Total | 61 |
 
 ### Adding new scenarios
 
